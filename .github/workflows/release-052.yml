@@ -20,7 +20,7 @@ jobs:
           set -euo pipefail
           revision=9fe264862a92a5f5230a7fbb2a0283af74f4dfb5
           zip=DoubleDragon_MD_052.zip
-          gh api "repos/$GH_REPO/contents/$zip?ref=$revision" -H 'Accept: application/vnd.github.raw+json' > "$zip"
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/$GH_REPO/$revision/$zip" -o "$zip"
           echo "64cf729a2d27a111efdeba6fc778e701b2eb49e37c1b78d7fb6b9a48a4181049  $zip" | sha256sum -c -
           unzip -t "$zip"
           gh release create v052 "$zip" --target "$revision" --title 'Double Dragon MD 052' --notes 'Unofficial Mega Drive / Genesis port. Extract the .bin file and use an emulator with SSF2 bank switching. Start pauses or resumes. While paused, press A B B A for unlimited continues. Damage and lives work normally. Stage select and developer controls have been removed.'
