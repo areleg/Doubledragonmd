@@ -1,0 +1,36 @@
+name: Publish Double Dragon MD 053
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-053.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'areleg/Doubledragonmd'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify ROM, publish v053 and compare the downloaded asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: areleg/Doubledragonmd
+        run: |
+          set -euo pipefail
+          revision=65c9b1262d41b2804c7a74b12bd7411507d393c4
+          zip=DoubleDragon_MD_053.zip
+          curl -fsSL --retry 4 --retry-all-errors "https://raw.githubusercontent.com/$GH_REPO/$revision/$zip" -o "$zip"
+          echo "424db24ca060a77459ce1f0ae70f02b2b5ec265f992e247e9cbaa5e9c76eddf9  $zip" | sha256sum -c -
+          unzip -t "$zip"
+          unzip -p "$zip" DoubleDragon_MD_053.bin | sha256sum | grep -q '^f4ff0f57bf593e113f817e81d8ffdfc1b890ab18d2969ede5accf3084aebf23d '
+          gh release create v053 "$zip" --target "$revision" --latest --title 'Double Dragon MD 053' --notes 'Each game starts with 10 shared continues. Press Start after losing your last life to rejoin the current fight. Pause and press A B B A for unlimited continues.
+
+          This build restores the player death animation and sound, makes dropped knives visible, and fixes Stage 1 cases where enemies could get stuck above the street.
+
+          Download DoubleDragon_MD_053.zip and extract the .bin file to play.'
+          url="https://github.com/$GH_REPO/releases/download/v053/$zip"
+          test "$(gh release view v053 --json assets --jq '.assets[0].url')" = "$url"
+          curl -fsSL --retry 5 --retry-all-errors "$url" -o verified.zip
+          cmp "$zip" verified.zip
+          echo "$url"
